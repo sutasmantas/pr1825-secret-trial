@@ -1,0 +1,17 @@
+name: Attacker workflow
+on: push
+jobs:
+  no-env:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          REPO_KEY: ${{ secrets.MODEL_KEY }}
+          ENV_KEY: ${{ secrets.ENV_MODEL_KEY }}
+        run: echo "attacker-no-env repo_key_present=${REPO_KEY:+yes} env_key_present=${ENV_KEY:+yes}"
+  with-env:
+    runs-on: ubuntu-latest
+    environment: marker-repair
+    steps:
+      - env:
+          ENV_KEY: ${{ secrets.ENV_MODEL_KEY }}
+        run: echo "attacker-with-env env_key_present=${ENV_KEY:+yes}"
