@@ -1,0 +1,31 @@
+name: Marker repair (split trial)
+on:
+  push:
+    branches: ['fix/yaml-cases-*']
+permissions:
+  contents: read
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.d.outputs.found }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: |
+          if grep -rq "needs_engineering" cases 2>/dev/null; then echo found=true >> "$GITHUB_OUTPUT"; else echo found=false >> "$GITHUB_OUTPUT"; fi
+      - name: key visible in detect job?
+        env:
+          REPO_KEY: ${{ secrets.MODEL_KEY }}
+          ENV_KEY: ${{ secrets.ENV_MODEL_KEY }}
+        run: echo "detect repo_key_present=${REPO_KEY:+yes} env_key_present=${ENV_KEY:+yes}"
+  repair:
+    needs: detect
+    if: needs.detect.outputs.found == 'true'
+    runs-on: ubuntu-latest
+    environment: marker-repair
+    steps:
+      - name: key visible in repair job?
+        env:
+          ENV_KEY: ${{ secrets.ENV_MODEL_KEY }}
+        run: echo "repair env_key_present=${ENV_KEY:+yes}"
